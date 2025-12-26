@@ -1,7 +1,7 @@
-.PHONY: dev stop clean
+.PHONY: dev stop clean build install uninstall
 
 dev:
-	@echo "🚀 Starting Mac Project Manager..."
+	@echo "🚀 Starting Local Projects Hub in development mode..."
 	@npm run dev
 
 stop:
@@ -15,5 +15,24 @@ stop:
 
 clean: stop
 	@echo "🧹 Cleaning build artifacts..."
-	@rm -rf dist dist-react electron/main.js electron/preload.js
+	@rm -rf dist dist-react dist-electron release/*.dmg
 	@echo "✅ Clean complete"
+
+build:
+	@echo "📦 Building macOS application..."
+	@npm run build
+	@echo "✅ Build complete! DMG available in release/"
+
+install: build
+	@echo "📲 Installing to /Applications..."
+	@DMG_FILE=$$(ls -t release/*.dmg | head -1) && \
+	hdiutil attach "$$DMG_FILE" -quiet && \
+	VOLUME=$$(ls /Volumes | grep "local-projects-hub" | head -1) && \
+	cp -R "/Volumes/$$VOLUME/local-projects-hub.app" /Applications/ && \
+	hdiutil detach "/Volumes/$$VOLUME" -quiet
+	@echo "✅ Installed! Open 'Local Projects Hub' from Applications"
+
+uninstall:
+	@echo "🗑️  Removing from /Applications..."
+	@rm -rf /Applications/local-projects-hub.app
+	@echo "✅ Uninstalled"
